@@ -3,7 +3,8 @@
   "description": [
     "The portfolio's Renovate configuration lives in sborka and is extended by name. What was here before was `config:recommended` and nothing else, and #42 and #43 are what that costs: one sborka release, 0.2.0.29, arriving as two pull requests. The version is named in settings.gradle.kts and again in the catalog, and only a grouping rule makes them one change.",
     "Two visible changes beyond the groups: updates now arrive as one Monday batch rather than a trickle, and pull request titles become Conventional Commits (`chore(deps):` / `fix(deps):`) because the preset enables `semanticCommits`.",
-    "sborka's `automerge-harness` is extended second, so `github-actions` and `gradle-wrapper` updates merge themselves on green. Its precondition holds, re-checked 2026-11-25: `build.yml` and `check.yaml` run on every `pull_request`, and the one workflow no pull request runs, `deploy.yml`, runs on every push to `main` — a harness bump that broke it shows up red on the merge itself, not at a later release."
+    "sborka's `automerge-harness` is extended second, so `github-actions` and `gradle-wrapper` updates merge themselves on green. Its precondition holds, re-checked 2026-11-25: `build.yml` and `check.yaml` run on every `pull_request`, and the one workflow no pull request runs, `deploy.yml`, runs on every push to `main` — a harness bump that broke it shows up red on the merge itself, not at a later release.",
+    "sborka's `automerge-own` is extended third (2026-12-03), so non-major bumps of the portfolio's own artefacts (`io.github.youndie.*`) merge themselves on green, the way the harness does. Both of its preconditions were checked on `main` that day: a pull request runs the build, and a merge to `main` deploys nothing by itself. A rule below the extends that names one of these artefacts still wins."
   ],
-  "extends": ["github>youndie/sborka", "github>youndie/sborka:automerge-harness"]
+  "extends": ["github>youndie/sborka", "github>youndie/sborka:automerge-harness", "github>youndie/sborka:automerge-own"]
 }
