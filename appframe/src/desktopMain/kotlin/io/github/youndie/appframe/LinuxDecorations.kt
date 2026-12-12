@@ -40,8 +40,8 @@ private fun detectGtkButtonLayout(): DecorationLayout? =
     }.getOrNull()
 
 /**
- * Parses a GTK button layout such as `'appmenu:minimize,maximize,close'` — sides separated by `:`,
- * controls by `,`. Anything that is not a window control (`appmenu`, `menu`, `icon`, `spacer`) is
+ * Parses a GTK button layout such as `'appmenu:minimize,maximize,close'` — sides separated by a colon,
+ * controls by a comma. Anything that is not a window control (`appmenu`, `menu`, `icon`, `spacer`) is
  * dropped; `gsettings` wraps its output in quotes.
  */
 internal fun parseGtkButtonLayout(raw: String): DecorationLayout? {

@@ -226,13 +226,13 @@ private fun MenuBarButton(
     Box(
         modifier =
             Modifier
+                .background(background, RoundedCornerShape(MenuButtonCorner))
                 .clickable(
                     interactionSource = interaction,
                     indication = null,
                     enabled = enabled,
                     onClick = onClick,
-                ).background(background, RoundedCornerShape(MenuButtonCorner))
-                .padding(horizontal = MenuButtonPadding, vertical = 4.dp),
+                ).padding(horizontal = MenuButtonPadding, vertical = 4.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(
