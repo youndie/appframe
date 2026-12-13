@@ -2,8 +2,9 @@ enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
 pluginManagement {
     repositories {
-        mavenCentral()
-        gradlePluginPortal()
+        // First, and filtered: an error from any repository in front of it (Central answers GitHub
+        // runners 429) fails the plugin lookup as "was not found", with no status code, though the
+        // plugin is right here. See sborka's docs/migration.md.
         // The build conventions live here, not on the plugin portal. They have to be spelled out
         // by hand: `pluginManagement` is evaluated before any settings plugin is applied —
         // including the sborka one, which is fetched through it. The viddik plugin used to be the
@@ -23,6 +24,8 @@ pluginManagement {
                 includeGroupByRegex("io\\.github\\.youndie.*")
             }
         }
+        mavenCentral()
+        gradlePluginPortal()
     }
 }
 
