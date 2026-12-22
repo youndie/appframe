@@ -6,6 +6,9 @@ plugins {
     alias(libs.plugins.viddik)
     id("io.github.youndie.sborka.kmp")
     id("io.github.youndie.sborka.lint")
+    // Mutation testing (kaputt, through sborka): nothing is instrumented until `mutationTest` is named;
+    // then the lines changed since origin/main are.
+    id("io.github.youndie.sborka.mutation")
     // The pom, the sources jar and — because `sborka.central` is on — the javadoc jar and the
     // signatures Maven Central refuses a bundle without. The coordinate is `sborka.group`, the module
     // name and the `version` property; the release goes out through sborka's `central.yaml`.

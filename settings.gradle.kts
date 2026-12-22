@@ -36,7 +36,7 @@ plugins {
     //
     // It also brings the check that this repository's `.editorconfig` is the one the rest of the
     // portfolio uses, which is the other half of pinning the formatter's version.
-    id("io.github.youndie.sborka.settings") version "0.5.0.142"
+    id("io.github.youndie.sborka.settings") version "0.5.0.157"
 }
 
 // Must differ from the ":appframe" subproject name — typesafe project accessors clash otherwise.
