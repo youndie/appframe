@@ -1,7 +1,7 @@
 [versions]
 # The build conventions: the coordinate, the version, the toolchain, the jvm floor, the style and the
 # test platform. Bumping this changes how both modules are built.
-sborka = "0.5.0.142"
+sborka = "0.5.0.157"
 # The compiler comes with them. The `wip` catalog a sborka release publishes carries `kotlin`,
 # `ksp` and `composeMultiplatform`, and those three are one decision, not three: KSP is built
 # against a compiler, the Compose plugin is versioned by it, and a Compose Multiplatform release
@@ -18,4 +18,5 @@ kotlinx-coroutines-swing = { group = "org.jetbrains.kotlinx", name = "kotlinx-co
 viddik = { id = "io.github.youndie.viddik", version.ref = "viddik" }
 sborkaKmp = { id = "io.github.youndie.sborka.kmp", version.ref = "sborka" }
 sborkaLint = { id = "io.github.youndie.sborka.lint", version.ref = "sborka" }
+sborkaMutation = { id = "io.github.youndie.sborka.mutation", version.ref = "sborka" }
 sborkaPublish = { id = "io.github.youndie.sborka.publish", version.ref = "sborka" }

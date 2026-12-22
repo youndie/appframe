@@ -270,6 +270,17 @@ What was checked on which desktop, the open questions and the backlog: [`docs/`]
 A pull request that changes what a caller sees adds its line under `Unreleased` in
 [CHANGELOG.md](CHANGELOG.md); the rule is at the top of that file.
 
+Mutation testing (kaputt, through sborka's `io.github.youndie.sborka.mutation`) is wired on `appframe` and does nothing
+until `mutationTest` is named:
+
+```bash
+./gradlew --no-configuration-cache :appframe:mutationTest -Pmutation.targets=desktop
+```
+
+It mutates the lines changed since `origin/main`; `-Pmutation.since=<rev>` moves the base and
+`-Pmutation.target=<glob>,<glob>` narrows it to files. `@Composable` bodies are not mutated. What the first run found is
+[B-09](docs/backlog/B-09-mutation-survivors.md).
+
 ## Running the sample
 
 ```shell
