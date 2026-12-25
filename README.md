@@ -1,6 +1,6 @@
 # AppFrame
 
-[![kotlin](https://img.shields.io/badge/Kotlin-2.4.20-blue?logo=kotlin&logoColor=white)](https://kotlinlang.org)
+[![kotlin](https://img.shields.io/badge/Kotlin-2.5.0-blue?logo=kotlin&logoColor=white)](https://kotlinlang.org)
 ![Static Badge](https://img.shields.io/badge/Desktop-blue)
 [![Maven Central](https://img.shields.io/maven-central/v/io.github.youndie/appframe?color=40c14a)](https://central.sonatype.com/artifact/io.github.youndie/appframe)
 [![license](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
