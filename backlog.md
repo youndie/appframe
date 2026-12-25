@@ -52,7 +52,7 @@ A stage is a field on the item, not a directory.
 
 | Task | | Priority | Size | Blocked by |
 |---|---|---|---|---|
-| [B-02](docs/backlog/B-02-windows-snap.md) `[ ]` | Windows 11: make Snap Layouts and Aero Snap work on an AppFrame window, starting from what a real desktop shows | P1 | L | - |
+| [B-02](docs/backlog/B-02-windows-snap.md) `[~]` | Windows 11: make Snap Layouts and Aero Snap work on an AppFrame window, starting from what a real desktop shows | P1 | L | - |
 | [B-07](docs/backlog/B-07-windows-hand-check.md) `[?]` | Owner: one sitting at Windows 11 — two monitors and the edge scrollbar on an AppFrame window, checked by hand | P1 | S | - |
 | [B-03](docs/backlog/B-03-linux-wayland-gnome.md) `[?]` | Linux, GNOME on Wayland: check that an AppFrame window moves and resizes, on the JetBrains Runtime and on Temurin | P2 | M | - |
 | [B-04](docs/backlog/B-04-document-the-resize-border.md) `[?]` | Tell README readers about the resize strip and resizeBorder, and check by hand that a thinner border frees an edge scrollbar | P2 | S | - |

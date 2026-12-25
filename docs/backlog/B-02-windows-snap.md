@@ -1,7 +1,7 @@
 ---
 id: B-02
 title: "Windows 11: make Snap Layouts and Aero Snap work on an AppFrame window, starting from what a real desktop shows"
-status: open
+status: wip
 priority: P1
 size: L
 stage: stage-native-behaviour
