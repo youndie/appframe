@@ -121,6 +121,53 @@ class SystemFrameTest {
         }
     }
 
+    @Test
+    fun `physical bounds are scaled from the corner of the window's own screen`() {
+        val second = Rectangle(2560, 0, 1280, 720)
+
+        assertEquals(
+            Rectangle(600, 300, 1400, 900),
+            physicalBoundsOf(Rectangle(300, 150, 700, 450), Rectangle(0, 0, 1280, 800), 2.0, 2.0),
+        )
+        assertEquals(
+            Rectangle(2710, 151, 1051, 675),
+            physicalBoundsOf(Rectangle(2660, 101, 701, 450), second, 1.5, 1.5),
+        )
+    }
+
+    /** Only a display scaled above 100 % and a JDK drawing through Direct3D can fail this. */
+    @Test
+    @EnabledOnOs(OS.WINDOWS)
+    fun `a window leaves fullscreen for the place it had`() {
+        val user32 = assertNotNull(User32.instance)
+        val window = onSwing { undecoratedWindow() }
+        try {
+            assertNotNull(onSwing { SystemFrame.of(window) })
+            val device = window.graphicsConfiguration.device
+
+            fun corner() = user32.screenToClient(window.windowHandle, 0L).let { -packedX(it) to -packedY(it) }
+            val before = corner()
+
+            onSwing { device.fullScreenWindow = window }
+            waitUntil { corner() == 0 to 0 }
+            onSwing { device.fullScreenWindow = null }
+            waitUntil { corner() == before }
+
+            assertEquals(before, corner())
+        } finally {
+            onSwing {
+                window.releaseScreen()
+                window.dispose()
+            }
+        }
+    }
+
+    private fun waitUntil(condition: () -> Boolean) {
+        val deadline = System.nanoTime() + 3_000_000_000
+        while (!condition() && System.nanoTime() < deadline) Thread.sleep(20)
+        onSwing {} // what the change made AWT report has been handled
+    }
+
     private fun undecoratedWindow(): ComposeWindow =
         ComposeWindow().apply {
             isUndecorated = true

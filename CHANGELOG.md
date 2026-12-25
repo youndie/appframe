@@ -42,6 +42,9 @@ next to the new method.
 - Windows, on the JetBrains Runtime with a display scaled above 100 %: a maximized window went past
   the edges of the screen and covered the taskbar. It now takes the work area, as on any other JDK
   (B-10).
+- Windows, on any JDK but the JetBrains Runtime with a display scaled above 100 %: a window came back
+  from fullscreen at its size divided by the scale, half of it at 200 %. It now comes back as it was
+  (B-11).
 
 ## [0.3.0] — 2026-11-04
 

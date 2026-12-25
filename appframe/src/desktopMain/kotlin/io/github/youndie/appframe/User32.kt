@@ -1,5 +1,6 @@
 package io.github.youndie.appframe
 
+import java.awt.Rectangle
 import java.lang.foreign.Arena
 import java.lang.foreign.FunctionDescriptor
 import java.lang.foreign.Linker
@@ -210,6 +211,21 @@ internal class User32 private constructor(
         y: Int,
     ): Boolean = setWindowPos.invokeWithArguments(window, 0L, x, y, 0, 0, SWP_MOVE_ONLY) as Int != 0
 
+    /** [bounds] are in physical pixels, on the screen. */
+    fun placeWindow(
+        window: Long,
+        bounds: Rectangle,
+    ): Boolean =
+        setWindowPos.invokeWithArguments(
+            window,
+            0L,
+            bounds.x,
+            bounds.y,
+            bounds.width,
+            bounds.height,
+            SWP_PLACE_ONLY,
+        ) as Int != 0
+
     /** Whether the window is snapped: placed by the system, with a size of its own to go back to. */
     fun isArranged(window: Long): Boolean =
         isWindowArranged?.let { arranged -> arranged.invokeWithArguments(window) as Int != 0 } ?: false
@@ -329,6 +345,9 @@ internal class User32 private constructor(
 
         // SWP_NOSIZE, SWP_NOZORDER, SWP_NOACTIVATE
         private const val SWP_MOVE_ONLY = 0x0015
+
+        // SWP_NOZORDER, SWP_NOACTIVATE
+        private const val SWP_PLACE_ONLY = 0x0014
     }
 }
 
