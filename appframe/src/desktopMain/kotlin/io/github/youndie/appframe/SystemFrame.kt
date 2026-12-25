@@ -3,10 +3,14 @@ package io.github.youndie.appframe
 import androidx.compose.runtime.ProvidableCompositionLocal
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.awt.ComposeWindow
+import java.awt.Frame
 import java.awt.Rectangle
+import java.awt.event.ComponentAdapter
+import java.awt.event.ComponentEvent
 import java.awt.event.HierarchyEvent
 import java.awt.event.HierarchyListener
 import java.beans.PropertyChangeListener
+import kotlin.math.ceil
 
 /**
  * What Windows does with a window's frame, given back to a window that draws its own.
@@ -26,7 +30,8 @@ import java.beans.PropertyChangeListener
  *
  * Only a resizable window gets any of the three, the way Windows itself does not snap one that is not.
  *
- * Any window is told where to go when maximized: the work area of the monitor it is on.
+ * Any window is told where to go when maximized: the work area of the monitor it is on. And any
+ * window is put back where it was after fullscreen, see [placeAfterFullscreen].
  */
 internal class SystemFrame private constructor(
     private val user32: User32,
@@ -63,15 +68,27 @@ internal class SystemFrame private constructor(
 
     private val onResizable = PropertyChangeListener { applyStyle() }
 
+    /** Read and written on the event thread only. */
+    private var wasFullscreen = false
+
+    private val onBounds =
+        object : ComponentAdapter() {
+            override fun componentMoved(event: ComponentEvent) = placeAfterFullscreen()
+
+            override fun componentResized(event: ComponentEvent) = placeAfterFullscreen()
+        }
+
     private fun install() {
         attach()
         window.addHierarchyListener(onDisplayable)
         window.addPropertyChangeListener("resizable", onResizable)
+        window.addComponentListener(onBounds)
     }
 
     fun uninstall() {
         window.removeHierarchyListener(onDisplayable)
         window.removePropertyChangeListener("resizable", onResizable)
+        window.removeComponentListener(onBounds)
         maximizeButton = null
     }
 
@@ -99,6 +116,26 @@ internal class SystemFrame private constructor(
             user32.setWindowLong(handle, GWL_STYLE, wanted)
             user32.refreshFrame(handle)
         }
+    }
+
+    /**
+     * Puts a window that has just left fullscreen where AWT believes it is.
+     *
+     * Where AWT draws through Direct3D — any JDK but the JetBrains Runtime — leaving fullscreen
+     * changes the display mode, and AWT's native side forgets the display's scale until the event
+     * thread gets to that change. The window's bounds are given back before that, so they arrive
+     * unscaled: at 200 % the window came back at half its size. By the time it reports the move the
+     * scale is known again, and AWT's own idea of the bounds was right all along.
+     */
+    private fun placeAfterFullscreen() {
+        val screen = window.graphicsConfiguration ?: return
+        val isFullscreen = screen.device.fullScreenWindow === window
+        val left = wasFullscreen && !isFullscreen
+        wasFullscreen = isFullscreen
+        // A maximized window is where Windows put it, and its bounds are not the ones to go back to.
+        if (!left || frame == 0L || window.extendedState and Frame.MAXIMIZED_BOTH != 0) return
+        val scale = screen.defaultTransform
+        user32.placeWindow(frame, physicalBoundsOf(window.bounds, screen.bounds, scale.scaleX, scale.scaleY))
     }
 
     /**
@@ -225,6 +262,29 @@ internal class SystemFrame private constructor(
 
 /** What the title bar inside [AppFrame] reports its maximize button to; `null` off Windows. */
 internal val LocalSystemFrame: ProvidableCompositionLocal<SystemFrame?> = staticCompositionLocalOf { null }
+
+/**
+ * A window's bounds in physical pixels, the way AWT itself counts them on Windows: a screen's corner
+ * is the same in both, and what is inside the screen is scaled from there.
+ */
+internal fun physicalBoundsOf(
+    window: Rectangle,
+    screen: Rectangle,
+    scaleX: Double,
+    scaleY: Double,
+): Rectangle {
+    // Halves go down, as in AwtWin32GraphicsDevice::ClipRound: a window already in place stays there.
+    fun scaled(
+        length: Int,
+        scale: Double,
+    ) = ceil(length * scale - 0.5).toInt()
+    return Rectangle(
+        screen.x + scaled(window.x - screen.x, scaleX),
+        screen.y + scaled(window.y - screen.y, scaleY),
+        scaled(window.width, scaleX),
+        scaled(window.height, scaleY),
+    )
+}
 
 /** Whether a point of the window is the maximize button's, and not the resize strip's above it. */
 internal fun isMaximizeButton(
