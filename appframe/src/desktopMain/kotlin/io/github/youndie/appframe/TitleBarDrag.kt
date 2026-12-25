@@ -26,7 +26,8 @@ import kotlin.math.roundToInt
  * glyph still on the bar and a double click that restores rather than maximizes. A Windows title
  * bar does neither: it waits for the pointer to travel past a threshold, and a maximized window is
  * restored as the drag begins and carried under the pointer at the same relative position. This
- * does the same. macOS moves a zoomed window as it is.
+ * waits for the threshold and then leaves the rest to the system's own move loop, which also snaps
+ * the window to the screen's edges. macOS moves a zoomed window as it is.
  *
  * On Linux what [WindowDraggableArea] does depends on the runtime, not on the desktop. On the
  * JetBrains Runtime it hands the move to the window manager (`JBR.isWindowMoveSupported()`, then
@@ -43,12 +44,13 @@ internal fun FrameWindowScope.TitleBarDragArea(content: @Composable () -> Unit) 
     }
 
     val window = window
+    val systemFrame = LocalSystemFrame.current
     Box(
         modifier =
-            Modifier.pointerInput(window) {
+            Modifier.pointerInput(window, systemFrame) {
                 awaitEachGesture {
                     awaitFirstDown()
-                    dragWindow(window)
+                    dragWindow(window, systemFrame)
                 }
             },
         propagateMinConstraints = true,
@@ -66,22 +68,34 @@ internal const val DRAG_THRESHOLD: Int = 4
 /**
  * Follows the pointer from a press until its release.
  *
+ * Once the press is a drag the system takes over ([SystemFrame.startMove]): it is the system's move
+ * loop that snaps a window to an edge, and that restores a maximized one under the pointer. Where
+ * there is none to take over — a window that is not resizable, a JVM without native access — the
+ * window is moved from here, and does not snap.
+ *
  * Positions are read off the screen, not off the event: the window moves under the pointer, so a
  * position relative to it says nothing about where the window should go.
  */
-private suspend fun AwaitPointerEventScope.dragWindow(window: Window) {
+private suspend fun AwaitPointerEventScope.dragWindow(
+    window: Window,
+    systemFrame: SystemFrame?,
+) {
     val start = pointerOnScreen() ?: return
     val grab = Grab.of(start, window.bounds)
     var moving = false
+    var handedOver = false
 
     while (true) {
         val event = awaitPointerEvent()
         if (event.changes.none { it.pressed }) return
+        if (handedOver) continue
         val pointer = pointerOnScreen() ?: continue
 
         if (!moving) {
             if (!grab.isDrag(start, pointer)) continue
             moving = true
+            handedOver = systemFrame?.startMove() == true
+            if (handedOver) continue
             // Restored here rather than through `WindowState.placement`, which Compose applies a
             // frame later — the moves in between would carry the window still maximized.
             if (window is Frame && window.extendedState and Frame.MAXIMIZED_BOTH != 0) {

@@ -28,6 +28,8 @@ standard window controls.
 * Rounded window corners where the platform expects them (macOS), squared off automatically while
   maximized or fullscreen
 * Double-click the title bar to toggle maximize
+* Windows snapping, as on any other window: drag to a screen edge, Win+arrow, and the Snap Layouts
+  flyout over the maximize button ([Snapping on Windows](#snapping-on-windows))
 * Custom `actions` slot in the title bar
 * Material menus **inside** the title bar — submenus, checkable items and shortcuts that work while
   the menu is closed, instead of a Swing `JMenuBar` strip that ignores your theme ([Menus](#menus))
@@ -95,6 +97,20 @@ AppFrame(onCloseRequest = ::exitApplication, resizeBorder = 4.dp) { /* content *
 `0.dp` removes the strip, and the window can then no longer be resized by its edges. The default
 stays 8 dp so that nothing changes for an existing window. The sample's **View ▸ Edge scrollbar**
 and **View ▸ Resize border** show the case.
+
+### Snapping on Windows
+
+An undecorated window normally loses Windows' snapping. `AppFrame` gives it back: dragging the bar to
+an edge of the screen, Win+Left / Right / Up, and Windows 11's Snap Layouts over the maximize button
+all work, on any JDK from 21 and with nothing to add to the build. A window with `resizable = false`
+does not snap, as Windows itself has it.
+
+It is done by calling `user32.dll` through the JDK's foreign function API, a *restricted* one: the
+JVM may print a warning about native access, the same one Compose's own renderer prints on recent
+JDKs. `--enable-native-access=ALL-UNNAMED` among the application's `jvmArgs` silences both. Where the
+JVM will not make such calls the window still moves, resizes and maximizes, and does not snap.
+
+A title bar in a hand-rolled `Window` — `TitleBar` without `AppFrame` — does not get this.
 
 ### Drawing under the title bar
 

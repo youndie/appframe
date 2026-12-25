@@ -30,8 +30,7 @@ A stage is a field on the item, not a directory.
 
 1. [B-01](docs/backlog/B-01-changelog-and-upgrade-notes.md) first: the next release needs the place
    its notes go, and 0.3.0's binary break is unrecorded.
-2. [B-02](docs/backlog/B-02-windows-snap.md): snapping on Windows 11, run from a native Windows
-   session.
+2. [B-02](docs/backlog/B-02-windows-snap.md) is done: an `AppFrame` window snaps on Windows 11.
 3. [B-07](docs/backlog/B-07-windows-hand-check.md): the other Windows observations in one sitting,
    by the owner. [B-05](docs/backlog/B-05-multi-monitor-on-windows.md) is blocked by it and takes the
    decision half after; the Windows rows of
@@ -42,28 +41,37 @@ A stage is a field on the item, not a directory.
 6. [B-08](docs/backlog/B-08-background-under-the-title-bar.md) came from a caller's design and
    depends on nothing above; it goes out as a `0.3.1.<run>` build.
 
+7. [B-10](docs/backlog/B-10-jbr-maximized-bounds.md) and
+   [B-11](docs/backlog/B-11-fullscreen-restores-half-size.md) came out of B-02's checks on other
+   runtimes; both need a Windows desktop scaled above 100 %.
+
 ## Marks
 
 `[ ]` open · `[~]` in progress · `[x]` done · `[?]` open question · `[-]` dropped
 
 <!-- BEGIN INDEX -->
 
-## Open (6)
+## Open (7)
 
 | Task | | Priority | Size | Blocked by |
 |---|---|---|---|---|
-| [B-02](docs/backlog/B-02-windows-snap.md) `[ ]` | Windows 11: make Snap Layouts and Aero Snap work on an AppFrame window, starting from what a real desktop shows | P1 | L | - |
 | [B-07](docs/backlog/B-07-windows-hand-check.md) `[?]` | Owner: one sitting at Windows 11 — two monitors and the edge scrollbar on an AppFrame window, checked by hand | P1 | S | - |
+| [B-10](docs/backlog/B-10-jbr-maximized-bounds.md) `[ ]` | JetBrains Runtime on a scaled Windows display: a maximized AppFrame window is larger than the screen | P1 | S | - |
 | [B-03](docs/backlog/B-03-linux-wayland-gnome.md) `[?]` | Linux, GNOME on Wayland: check that an AppFrame window moves and resizes, on the JetBrains Runtime and on Temurin | P2 | M | - |
 | [B-04](docs/backlog/B-04-document-the-resize-border.md) `[?]` | Tell README readers about the resize strip and resizeBorder, and check by hand that a thinner border frees an edge scrollbar | P2 | S | - |
 | [B-05](docs/backlog/B-05-multi-monitor-on-windows.md) `[ ]` | Windows with two monitors: check the README's multi-monitor claim, or narrow it | P2 | S | B-07 |
+| [B-11](docs/backlog/B-11-fullscreen-restores-half-size.md) `[ ]` | Temurin 21 on a scaled Windows display: leaving fullscreen brings the window back at half its size | P2 | S | - |
 | [B-09](docs/backlog/B-09-mutation-survivors.md) `[ ]` | What kaputt's mutants say about the two Windows title-bar fixes | P3 | S | - |
 
-## Closed (3)
+## Closed (4)
 
 **First contact**
 
 - [B-01](docs/backlog/B-01-changelog-and-upgrade-notes.md) `[x]` - Keep a CHANGELOG, and say in it how to move from 0.2.0 to 0.3.0 — a source and a binary break
+
+**Native behaviour**
+
+- [B-02](docs/backlog/B-02-windows-snap.md) `[x]` - Windows 11: make Snap Layouts and Aero Snap work on an AppFrame window, starting from what a real desktop shows
 
 **Custom frames**
 

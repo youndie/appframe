@@ -14,13 +14,19 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.unit.roundToIntRect
 import androidx.compose.ui.window.WindowState
+import java.awt.Rectangle
 
 /**
  * The minimize / maximize / close cluster, laid out in [TitleBarStyle.controlsOrder].
@@ -102,9 +108,16 @@ private fun WindowControlButton(
         }
     }
 
+    // Windows opens its Snap Layouts flyout over the maximize button, once it knows where that is.
+    val systemFrame = LocalSystemFrame.current.takeIf { control == WindowControl.Maximize }
+    DisposableEffect(systemFrame) {
+        onDispose { systemFrame?.maximizeButton = null }
+    }
+
     val clickable =
         Modifier
             .size(style.buttonSize)
+            .onGloballyPositioned { systemFrame?.maximizeButton = it.boundsInWindow().toAwtRectangle() }
             .hoverable(interaction, enabled = enabled)
             .clickable(
                 interactionSource = interaction,
@@ -179,6 +192,8 @@ private fun trafficLightColor(
             WindowControl.Maximize -> TrafficLightGreen
         }
     }
+
+private fun Rect.toAwtRectangle(): Rectangle = roundToIntRect().let { Rectangle(it.left, it.top, it.width, it.height) }
 
 /** Windows 11's close-button hover fill. */
 private val CloseRed = Color(0xFFC42B1C)

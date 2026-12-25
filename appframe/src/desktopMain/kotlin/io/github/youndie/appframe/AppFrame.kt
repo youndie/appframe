@@ -9,6 +9,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.ExperimentalComposeUiApi
@@ -16,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.input.key.KeyEvent
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
@@ -149,6 +151,7 @@ public fun AppFrame(
         AppFrameContent(
             state = state,
             transparent = transparent,
+            resizeBorder = resizeBorder,
             onCloseRequest = onCloseRequest,
             title = title,
             showTitle = showTitle,
@@ -209,6 +212,7 @@ public fun AppFrame(
 private fun FrameWindowScope.AppFrameContent(
     state: WindowState,
     transparent: Boolean,
+    resizeBorder: Dp,
     onCloseRequest: () -> Unit,
     title: String,
     showTitle: Boolean,
@@ -242,6 +246,14 @@ private fun FrameWindowScope.AppFrameContent(
         onDispose(release)
     }
 
+    // Snapping is the system's, and the system has to be told where the frame is; see `SystemFrame.kt`.
+    val systemFrame = remember(window) { SystemFrame.of(window) }
+    DisposableEffect(systemFrame) {
+        onDispose { systemFrame?.uninstall() }
+    }
+    val resizeStrip = with(LocalDensity.current) { if (floating) resizeBorder.roundToPx() else 0 }
+    SideEffect { systemFrame?.resizeStrip = resizeStrip }
+
     if (menuBar != null) {
         MenuShortcuts(shortcuts, menuBar)
     }
@@ -254,6 +266,7 @@ private fun FrameWindowScope.AppFrameContent(
             CompositionLocalProvider(
                 LocalAppFrameWindow provides window,
                 LocalFullscreenFallback provides fullscreen,
+                LocalSystemFrame provides systemFrame,
             ) {
                 TitleBarDragArea {
                     FrameTitleBar(

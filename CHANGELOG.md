@@ -17,6 +17,12 @@ new, empty `Unreleased` above it.
 
 ### Added
 
+- Windows: an `AppFrame` window snaps. Dragging it by the title bar to a screen edge, Win+Left and
+  Win+Right, and Windows 11's Snap Layouts flyout over the maximize button work as on any other
+  window; a `resizable = false` window does not snap, as before (B-02). Nothing to change in a
+  caller, no new dependency. On Java 21–23 the JVM prints its warning about restricted native
+  access, which `--enable-native-access=ALL-UNNAMED` silences; from 24 on Compose's renderer already
+  causes it.
 - `AppFrame(background: (@Composable BoxScope.() -> Unit)? = null)` draws under the whole frame,
   title bar included and inside the window's rounded corners; while it is set the bar draws no
   surface of its own, so the background shows through it. The controls, the double click, the drag
@@ -25,7 +31,7 @@ new, empty `Unreleased` above it.
 - `AppFrame(showTitle: Boolean = true)`: `false` keeps `title` for the window — the Dock, the
   taskbar, the window switcher — and draws none in the bar (B-08).
 
-Both default to what 0.3.0 drew. They sit after `actions` and before `content`, so a call with a
+`background` and `showTitle` default to what 0.3.0 drew. They sit after `actions` and before `content`, so a call with a
 trailing `content` lambda compiles unchanged; one that passes `content` by position inside the
 parentheses has to name it. 0.3.0's `AppFrame` is still in the jar, hidden from source, so code
 compiled against 0.3.0 keeps linking — `javap` shows `AppFrame-AlbwjTQ` with its 0.3.0 descriptor
