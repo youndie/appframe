@@ -3,7 +3,9 @@ package io.github.youndie.appframe
 import androidx.compose.ui.awt.ComposeWindow
 import org.junit.jupiter.api.condition.EnabledOnOs
 import org.junit.jupiter.api.condition.OS
+import java.awt.Frame
 import java.awt.Rectangle
+import java.awt.Toolkit
 import java.util.concurrent.Callable
 import java.util.concurrent.FutureTask
 import javax.swing.SwingUtilities
@@ -88,6 +90,32 @@ class SystemFrameTest {
             assertTrue(user32.getWindowLong(handle, GWL_STYLE) and WS_THICKFRAME == 0L)
             assertEquals(HTCLIENT, ask(canvas, 120, 20))
             assertFalse(frame.startMove())
+        } finally {
+            onSwing { window.dispose() }
+        }
+    }
+
+    /**
+     * The bounds given to AWT are twice too large, which is what the JetBrains Runtime makes of the
+     * right ones at 200 %: whatever AWT answers, the window goes to the work area.
+     */
+    @Test
+    @EnabledOnOs(OS.WINDOWS)
+    fun `a maximized window keeps to the work area whatever AWT makes of its bounds`() {
+        val window = onSwing { undecoratedWindow() }
+        try {
+            val workArea =
+                onSwing {
+                    assertNotNull(SystemFrame.of(window))
+                    val screen = window.graphicsConfiguration
+                    workAreaOf(screen.bounds, Toolkit.getDefaultToolkit().getScreenInsets(screen))
+                }
+            onSwing {
+                window.maximizedBounds = Rectangle(0, 0, workArea.width * 2, workArea.height * 2)
+                window.extendedState = Frame.MAXIMIZED_BOTH
+            }
+
+            assertEquals(workArea, onSwing { window.bounds })
         } finally {
             onSwing { window.dispose() }
         }

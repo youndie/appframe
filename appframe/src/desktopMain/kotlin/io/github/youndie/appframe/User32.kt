@@ -61,6 +61,8 @@ internal class User32 private constructor(
     private val trackMouseEvent = bind("TrackMouseEvent", JAVA_INT, ADDRESS)
     private val releaseCapture = bind("ReleaseCapture", JAVA_INT)
     private val getAsyncKeyState = bind("GetAsyncKeyState", JAVA_SHORT, JAVA_INT)
+    private val monitorFromWindow = bind("MonitorFromWindow", JAVA_LONG, JAVA_LONG, JAVA_INT)
+    private val getMonitorInfo = bind("GetMonitorInfoW", JAVA_INT, JAVA_LONG, ADDRESS)
     private val getSystemMetrics = bind("GetSystemMetrics", JAVA_INT, JAVA_INT)
 
     /** Not in every Windows this runs on: it came with Windows 10 1903. */
@@ -249,6 +251,33 @@ internal class User32 private constructor(
 
     fun releaseCapture(): Boolean = releaseCapture.invokeWithArguments() as Int != 0
 
+    /**
+     * Writes the work area of the window's monitor into the `MINMAXINFO` at [address]: where a
+     * maximized window goes, counted from the monitor's corner, and how large it is there.
+     */
+    fun maximizeToWorkArea(
+        window: Long,
+        address: Long,
+    ) = Arena.ofConfined().use { arena ->
+        // MONITORINFO: DWORD cbSize, RECT rcMonitor, RECT rcWork, DWORD dwFlags.
+        val monitor = arena.allocate(MONITOR_INFO_SIZE, INT_SIZE)
+        monitor.set(JAVA_INT, 0L, MONITOR_INFO_SIZE.toInt())
+        val handle = monitorFromWindow.invokeWithArguments(window, MONITOR_DEFAULTTONEAREST) as Long
+        check(getMonitorInfo.invokeWithArguments(handle, monitor) as Int != 0) { "no such monitor: $handle" }
+
+        fun field(index: Int) = monitor.get(JAVA_INT, index * INT_SIZE)
+        val (left, top) = field(MONITOR_LEFT) to field(MONITOR_LEFT + 1)
+        val (workLeft, workTop) = field(WORK_LEFT) to field(WORK_LEFT + 1)
+        val (workRight, workBottom) = field(WORK_LEFT + 2) to field(WORK_LEFT + 3)
+
+        // MINMAXINFO: POINT ptReserved, ptMaxSize, ptMaxPosition, ptMinTrackSize, ptMaxTrackSize.
+        val answer = MemorySegment.ofAddress(address).reinterpret(MIN_MAX_INFO_SIZE)
+        answer.set(JAVA_INT, 2 * INT_SIZE, workRight - workLeft)
+        answer.set(JAVA_INT, 3 * INT_SIZE, workBottom - workTop)
+        answer.set(JAVA_INT, 4 * INT_SIZE, workLeft - left)
+        answer.set(JAVA_INT, 5 * INT_SIZE, workTop - top)
+    }
+
     /** Whether the button that clicks — the right one, for whoever swapped them — is held now. */
     fun isPrimaryButtonDown(): Boolean {
         val swapped = getSystemMetrics.invokeWithArguments(SM_SWAPBUTTON) as Int != 0
@@ -289,6 +318,11 @@ internal class User32 private constructor(
         private const val TME_LEAVE = 0x02
         private const val TME_NONCLIENT = 0x10
         private const val TRACK_MOUSE_EVENT_SIZE = 24L
+        private const val MONITOR_DEFAULTTONEAREST = 2
+        private const val MONITOR_INFO_SIZE = 40L
+        private const val MONITOR_LEFT = 1
+        private const val WORK_LEFT = 5
+        private const val MIN_MAX_INFO_SIZE = 40L
 
         // SWP_NOSIZE, SWP_NOMOVE, SWP_NOZORDER, SWP_NOACTIVATE, SWP_FRAMECHANGED
         private const val SWP_FRAME_CHANGED_ONLY = 0x0037

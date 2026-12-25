@@ -37,6 +37,12 @@ parentheses has to name it. 0.3.0's `AppFrame` is still in the jar, hidden from 
 compiled against 0.3.0 keeps linking — `javap` shows `AppFrame-AlbwjTQ` with its 0.3.0 descriptor
 next to the new method.
 
+### Fixed
+
+- Windows, on the JetBrains Runtime with a display scaled above 100 %: a maximized window went past
+  the edges of the screen and covered the taskbar. It now takes the work area, as on any other JDK
+  (B-10).
+
 ## [0.3.0] — 2026-11-04
 
 Requirements unchanged: Java 21, Compose Multiplatform 1.12.

@@ -24,7 +24,9 @@ import java.beans.PropertyChangeListener
  *   draws in as the client messages they would have been, and the button lights up and clicks as
  *   before.
  *
- * Only a resizable window gets any of it, the way Windows itself does not snap one that is not.
+ * Only a resizable window gets any of the three, the way Windows itself does not snap one that is not.
+ *
+ * Any window is told where to go when maximized: the work area of the monitor it is on.
  */
 internal class SystemFrame private constructor(
     private val user32: User32,
@@ -114,6 +116,11 @@ internal class SystemFrame private constructor(
         lParam: Long,
         original: () -> Long,
     ): Long {
+        if (message == WM_GETMINMAXINFO) {
+            // AWT first: the smallest size is its to say. The maximized one is said over it, resizable
+            // window or not; see `WorkArea.kt` for what AWT makes of it.
+            return original().also { user32.maximizeToWorkArea(frame, lParam) }
+        }
         if (!active) return original()
         return when {
             // The client area is the whole window.
@@ -248,6 +255,7 @@ private const val HTCAPTION = 2L
 
 private const val WS_MAXIMIZE = 0x01000000L
 
+private const val WM_GETMINMAXINFO = 0x0024
 private const val WM_NCCALCSIZE = 0x0083
 private const val WM_NCMOUSEMOVE = 0x00A0
 private const val WM_NCLBUTTONDOWN = 0x00A1

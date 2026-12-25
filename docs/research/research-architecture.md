@@ -152,6 +152,15 @@ the window falls back to D3 and does not snap.
 reads its call sites as missing methods and fails the consumer's build (`:app:proguardReleaseJars`,
 seen with ProGuard 7.8.0). CI does not run that task.
 
+### D6. On Windows the window procedure says where a maximized window goes (B-10)
+
+`Frame.maximizedBounds` is not enough: the JetBrains Runtime scales it twice — `WFramePeer` turns it
+into physical pixels, as OpenJDK's does, and then its native `AwtFrame::_SetMaximizedBounds` scales
+it up again. So `SystemFrame` answers `WM_GETMINMAXINFO` with the monitor's work area, which Windows
+gives in physical pixels, and no JDK has anything to scale. Rejected: dividing the bounds by the
+scale on that runtime, which breaks the day it is fixed there. `WorkArea.kt` stays for a window
+without a `SystemFrame`.
+
 ---
 
 ## 3. Hypotheses, each with the item that answers it
