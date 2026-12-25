@@ -1,7 +1,7 @@
 ---
 id: B-11
 title: "Temurin 21 on a scaled Windows display: leaving fullscreen brings the window back at half its size"
-status: open
+status: wip
 priority: P2
 size: S
 stage: stage-native-behaviour

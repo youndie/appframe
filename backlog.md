@@ -59,7 +59,7 @@ A stage is a field on the item, not a directory.
 | [B-03](docs/backlog/B-03-linux-wayland-gnome.md) `[?]` | Linux, GNOME on Wayland: check that an AppFrame window moves and resizes, on the JetBrains Runtime and on Temurin | P2 | M | - |
 | [B-04](docs/backlog/B-04-document-the-resize-border.md) `[?]` | Tell README readers about the resize strip and resizeBorder, and check by hand that a thinner border frees an edge scrollbar | P2 | S | - |
 | [B-05](docs/backlog/B-05-multi-monitor-on-windows.md) `[ ]` | Windows with two monitors: check the README's multi-monitor claim, or narrow it | P2 | S | B-07 |
-| [B-11](docs/backlog/B-11-fullscreen-restores-half-size.md) `[ ]` | Temurin 21 on a scaled Windows display: leaving fullscreen brings the window back at half its size | P2 | S | - |
+| [B-11](docs/backlog/B-11-fullscreen-restores-half-size.md) `[~]` | Temurin 21 on a scaled Windows display: leaving fullscreen brings the window back at half its size | P2 | S | - |
 | [B-09](docs/backlog/B-09-mutation-survivors.md) `[ ]` | What kaputt's mutants say about the two Windows title-bar fixes | P3 | S | - |
 
 ## Closed (5)
