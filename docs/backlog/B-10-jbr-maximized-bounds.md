@@ -1,7 +1,7 @@
 ---
 id: B-10
 title: "JetBrains Runtime on a scaled Windows display: a maximized AppFrame window is larger than the screen"
-status: wip
+status: done
 priority: P1
 size: S
 stage: stage-native-behaviour
@@ -33,3 +33,33 @@ expects as they are. Not checked: other scales, a JetBrains Runtime 21, the runt
   by the button, a double click, Win+Up and a drag to the top edge has exactly the work area's bounds.
 - Anchors: `appframe/src/desktopMain/kotlin/io/github/youndie/appframe/WorkArea.kt`,
   `appframe/src/desktopMain/kotlin/io/github/youndie/appframe/SystemFrame.kt`.
+
+## Findings
+
+2026-12-25, the same machine. **The hypothesis holds**, and it is the runtime, not appframe: a bare
+undecorated `java.awt.Frame` with `maximizedBounds` of `1280×760`, maximized at 200 %, comes out at
+`2560×1520` (in AWT's units) on the JetBrains Runtime 21.0.10 and 25.0.4.1, and at `1280×760` on
+Temurin 21.0.11 and Microsoft 25.0.3. In the runtime's source (`JetBrainsRuntime`, branch `jbr25`)
+`WFramePeer.adjustMaximizedBounds` converts the bounds to physical pixels, as OpenJDK's does, and
+`AwtFrame::_SetMaximizedBounds` in `awt_Frame.cpp` scales them up once more; OpenJDK's does not.
+
+The route above was taken: `SystemFrame` answers `WM_GETMINMAXINFO` with the monitor's work area,
+for a window with `resizable = false` too (research D6). `GetWindowRect` after each way to maximize,
+the work area being `2560×1520`:
+
+| | JetBrains Runtime 25, before | JetBrains Runtime 25 | Temurin 21 |
+|---|---|---|---|
+| The button, a double click, Win+Up, a drag to the top edge, launched maximized | `2590×1630` each | `2560×1520` each | `2560×1520` each |
+
+- The same five, all `2560×1520`, at 100 % and 150 % on both runtimes. The scale there was
+  `-Dsun.java2d.uiScale`; the display itself stayed at 200 %.
+- JetBrains Runtime 21 at 200 %: all five right.
+- `resizable = false` on the JetBrains Runtime 25: `5120×3040` before, `2560×1520` now, by the
+  button, a double click and launched maximized. Win+Up does nothing to it, before and after.
+- Restoring gives back the size and place from before; fullscreen there and back is unchanged.
+- Held by `SystemFrameTest`, `a maximized window keeps to the work area whatever AWT makes of its
+  bounds`: it hands AWT bounds twice too large, so it catches this on any JDK. With the answer taken
+  out it fails with `1295×815` against `1280×760`.
+
+Not checked: a second monitor ([B-05](B-05-multi-monitor-on-windows.md)), a taskbar that hides
+itself, a display really set to another scale.
