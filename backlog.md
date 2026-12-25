@@ -56,7 +56,7 @@ A stage is a field on the item, not a directory.
 | Task | | Priority | Size | Blocked by |
 |---|---|---|---|---|
 | [B-07](docs/backlog/B-07-windows-hand-check.md) `[?]` | Owner: one sitting at Windows 11 — two monitors and the edge scrollbar on an AppFrame window, checked by hand | P1 | S | - |
-| [B-10](docs/backlog/B-10-jbr-maximized-bounds.md) `[ ]` | JetBrains Runtime on a scaled Windows display: a maximized AppFrame window is larger than the screen | P1 | S | - |
+| [B-10](docs/backlog/B-10-jbr-maximized-bounds.md) `[~]` | JetBrains Runtime on a scaled Windows display: a maximized AppFrame window is larger than the screen | P1 | S | - |
 | [B-03](docs/backlog/B-03-linux-wayland-gnome.md) `[?]` | Linux, GNOME on Wayland: check that an AppFrame window moves and resizes, on the JetBrains Runtime and on Temurin | P2 | M | - |
 | [B-04](docs/backlog/B-04-document-the-resize-border.md) `[?]` | Tell README readers about the resize strip and resizeBorder, and check by hand that a thinner border frees an edge scrollbar | P2 | S | - |
 | [B-05](docs/backlog/B-05-multi-monitor-on-windows.md) `[ ]` | Windows with two monitors: check the README's multi-monitor claim, or narrow it | P2 | S | B-07 |

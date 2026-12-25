@@ -1,7 +1,7 @@
 ---
 id: B-10
 title: "JetBrains Runtime on a scaled Windows display: a maximized AppFrame window is larger than the screen"
-status: open
+status: wip
 priority: P1
 size: S
 stage: stage-native-behaviour
