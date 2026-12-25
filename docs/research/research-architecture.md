@@ -161,6 +161,16 @@ gives in physical pixels, and no JDK has anything to scale. Rejected: dividing t
 scale on that runtime, which breaks the day it is fixed there. `WorkArea.kt` stays for a window
 without a `SystemFrame`.
 
+### D7. After fullscreen the window is placed again, by the bounds AWT remembers (B-11)
+
+`GraphicsDevice.setFullScreenWindow(null)` gives a window its bounds back while AWT's native side has
+the display's scale at 1, wherever AWT draws through Direct3D. `SystemFrame` waits for AWT to report
+the move, when the scale is known again, and places the window by AWT's bounds, which were right all
+along. Rejected: correcting the size inside the window procedure, before it is seen, because AWT
+would then read the right size at the wrong scale; `sun.java2d.d3d=false`, a switch for the whole
+application that a library has no business setting; a fullscreen of our own, which
+`WindowState.placement` would not report.
+
 ---
 
 ## 3. Hypotheses, each with the item that answers it
