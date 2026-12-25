@@ -115,7 +115,7 @@ bytecode the research cites is 1.12.1's.
 
 2026-12-25. Windows 11 Pro 25H2, build 26200.10251; one monitor, 2560×1600 at 200 %, the taskbar at
 the bottom (work area 2560×1520). Gestures sent with `SendInput`, results read with `GetWindowRect`
-and `IsZoomed`, the flyout from a screenshot. The control is a plain WinForms window
+and `IsZoomed`, the flyout from a screenshot; the demo ran on Microsoft's JDK 25. The control is a plain WinForms window
 (`WS_OVERLAPPEDWINDOW`, `DefWindowProc`) rather than Notepad, which was open with somebody's unsaved
 text. "Before" is `5e2bbb0`.
 
@@ -153,10 +153,17 @@ The style before was `0x960b0000`: `WS_MAXIMIZEBOX` but no `WS_THICKFRAME` and n
   when the press is released elsewhere. The top 8 dp above it still resize the window.
 - Edges and a corner resize; a snapped window dragged off gets its size back; a floating window
   follows the pointer to the pixel; a press on a menu does not drag; minimize and back; fullscreen
-  and back, and snapping after it.
+  and back (on the JetBrains Runtime; see below), and snapping after it.
 - `resizable = false` moves and does not snap. A transparent window (the macOS style) snaps.
 - Java 21 (Temurin) and 25 (Microsoft, JetBrains Runtime), and the ProGuard output of
   `:app:proguardReleaseJars` on Java 21.
+
+Two defects turned up on other runtimes. Both are on `main` as well, and are items of their own:
+
+- on the JetBrains Runtime at 200 % a maximized window is larger than the screen —
+  [B-10](B-10-jbr-maximized-bounds.md);
+- on Temurin 21 at 200 % a window leaves fullscreen at half its size —
+  [B-11](B-11-fullscreen-restores-half-size.md).
 
 **Not checked:** more than one monitor and mixed scaling ([B-05](B-05-multi-monitor-on-windows.md)),
 a taskbar that hides itself, touch and pen, Windows 10, Windows on ARM.

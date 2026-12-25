@@ -7,6 +7,7 @@ import java.awt.Rectangle
 import java.util.concurrent.Callable
 import java.util.concurrent.FutureTask
 import javax.swing.SwingUtilities
+import kotlin.math.roundToInt
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -71,7 +72,12 @@ class SystemFrameTest {
             ) = user32.sendMessage(target, WM_NCHITTEST, 0L, packPoint(x - packedX(origin), y - packedY(origin)))
 
             assertTrue(user32.getWindowLong(handle, GWL_STYLE) and WS_THICKFRAME != 0L)
-            assertEquals(origin, user32.screenToClient(canvas, 0L), "the canvas starts where the window does")
+            val scale = window.graphicsConfiguration.defaultTransform
+            assertEquals(
+                (window.x * scale.scaleX).roundToInt() to (window.y * scale.scaleY).roundToInt(),
+                -packedX(origin) to -packedY(origin),
+                "the content starts at the window's corner, with no border in between",
+            )
             assertEquals(HTMAXBUTTON, ask(handle, 120, 20))
             assertEquals(HTTRANSPARENT, ask(canvas, 120, 20))
             assertEquals(HTCLIENT, ask(canvas, 120, 5))
