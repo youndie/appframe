@@ -1,7 +1,7 @@
 ---
 id: B-02
 title: "Windows 11: make Snap Layouts and Aero Snap work on an AppFrame window, starting from what a real desktop shows"
-status: wip
+status: done
 priority: P1
 size: L
 stage: stage-native-behaviour
@@ -110,6 +110,56 @@ Windows session. It did not try the gestures and does not record a result for an
 
 2026-12-25, at `5701894`: the reading was repeated and still holds. Compose is now 1.13.0; the
 bytecode the research cites is 1.12.1's.
+
+### The table
+
+2026-12-25. Windows 11 Pro 25H2, build 26200.10251; one monitor, 2560×1600 at 200 %, the taskbar at
+the bottom (work area 2560×1520). Gestures sent with `SendInput`, results read with `GetWindowRect`
+and `IsZoomed`, the flyout from a screenshot. The control is a plain WinForms window
+(`WS_OVERLAPPEDWINDOW`, `DefWindowProc`) rather than Notepad, which was open with somebody's unsaved
+text. "Before" is `5e2bbb0`.
+
+| Gesture | Control | AppFrame before | AppFrame after |
+|---|---|---|---|
+| Hover the maximize button: the Snap Layouts flyout | yes | no | yes |
+| Drag by the bar to the left edge | snaps | no: left half off the screen | snaps, `0,0–1280,1520` |
+| Drag by the bar to the right edge | snaps | no: half off the screen | snaps, `1280,0–2560,1520` |
+| Drag by the bar to the top edge | maximizes | no | maximizes, taskbar visible |
+| Win+Left | snaps | no | snaps |
+| Win+Right | snaps | no | snaps |
+| Win+Up | maximizes | maximizes | maximizes |
+
+The style before was `0x960b0000`: `WS_MAXIMIZEBOX` but no `WS_THICKFRAME` and no `WS_CAPTION`.
+`WS_THICKFRAME` alone brings Win+arrow back; `WS_CAPTION` is not needed.
+
+### What was built
+
+- `WS_THICKFRAME` with `WM_NCCALCSIZE` answered 0, so no system border shows and the content keeps
+  its size; resizing stays Compose's strip. The window looks as it did: square corners, no border.
+- The system's move loop, entered once the 4 px threshold is passed, instead of `HTCAPTION` over the
+  free part of the bar. Menus, `actions` and the double click needed no change.
+- `HTMAXBUTTON` over the maximize button, `HTTRANSPARENT` from Compose's canvas in front of it, and
+  the button's hover, press and release handed back to the canvas.
+- **No native dependency.** "That leaves JNA or a small DLL" above was wrong: the JDK's foreign
+  function API works from Kotlin on Java 21 without `--enable-preview`. The decision and its price
+  are [D5](../research/research-architecture.md).
+
+### Checked after the change, on the same desktop
+
+- #60 and #61: a double click maximizes and restores (24 of 24); a maximized window leaves the
+  taskbar visible; dragging a maximized window restores it under the pointer (at 0.624 of the width,
+  taken at 0.620); 2 px of jitter moves nothing.
+- The button lights up on hover, also under the flyout, goes out on leaving, clicks, and does nothing
+  when the press is released elsewhere. The top 8 dp above it still resize the window.
+- Edges and a corner resize; a snapped window dragged off gets its size back; a floating window
+  follows the pointer to the pixel; a press on a menu does not drag; minimize and back; fullscreen
+  and back, and snapping after it.
+- `resizable = false` moves and does not snap. A transparent window (the macOS style) snaps.
+- Java 21 (Temurin) and 25 (Microsoft, JetBrains Runtime), and the ProGuard output of
+  `:app:proguardReleaseJars` on Java 21.
+
+**Not checked:** more than one monitor and mixed scaling ([B-05](B-05-multi-monitor-on-windows.md)),
+a taskbar that hides itself, touch and pen, Windows 10, Windows on ARM.
 
 ## Answered
 

@@ -50,6 +50,7 @@ a hand check with a pull request behind it, or a hypothesis.
 | Dragging a maximized window restores it under the pointer; 2 px of jitter does not move it | Windows 11, 150 %, **one monitor** | `youndie/appframe#61` |
 | An 8 dp scrollbar flush with the right edge cannot be dragged — the resize strip covers it | macOS | `youndie/appframe#62` |
 | A thinner `resizeBorder` frees that scrollbar | — **not checked** | `youndie/appframe#63` ("Not checked by hand") |
+| Snapping: drag to the left, right and top edge, Win+Left / Right / Up, the Snap Layouts flyout; an ordinary window as the control | Windows 11 25H2 (26200.10251), 200 %, **one monitor**; gestures sent with `SendInput` | [B-02](../backlog/B-02-windows-snap.md) |
 | Anything on Linux beyond the screenshot goldens | — **not checked** | no pull request records one |
 | More than one monitor | — **not checked** | `youndie/appframe#60`, `youndie/appframe#61` ("Not verified: multiple monitors") |
 
@@ -62,11 +63,12 @@ a hand check with a pull request behind it, or a hypothesis.
 
 | Fact | Where verified |
 |---|---|
-| On Windows, appframe moves the window itself: `setLocation` from `MouseInfo` on every pointer event after a 4 px threshold | `appframe/src/desktopMain/kotlin/io/github/youndie/appframe/TitleBarDrag.kt:66-90` |
+| On Windows, appframe decides when a press on the bar is a drag (a 4 px threshold) and then enters the system's move loop (B-02); it moves the window itself, `setLocation` from `MouseInfo`, only where it cannot: a window that is not resizable, a JVM without native access | `appframe/src/desktopMain/kotlin/io/github/youndie/appframe/TitleBarDrag.kt`, `appframe/src/desktopMain/kotlin/io/github/youndie/appframe/SystemFrame.kt` |
 | Elsewhere it uses Compose's `WindowDraggableArea` | `appframe/src/desktopMain/kotlin/io/github/youndie/appframe/TitleBarDrag.kt:33-37` |
 | `WindowDraggableArea` hands the move to the window manager **only on the JetBrains Runtime**: it asks `JBR.isWindowMoveSupported()` and then uses `JbrMoveHandler` (`com.jetbrains.WindowMove.startMovingTogetherWithMouse`); on any other JDK it uses `StandardMoveHandler`, which calls `Window.setLocation` from `MouseInfo` | `foundation-desktop-1.12.1.jar!/androidx/compose/foundation/window/WindowDraggableArea_desktopKt.class`, `foundation-desktop-1.12.1.jar!/androidx/compose/foundation/window/JbrMoveHandler.class`, `foundation-desktop-1.12.1.jar!/androidx/compose/foundation/window/StandardMoveHandler.class` (read with `javap -c`) |
 | The resize strip resizes by hand on every platform: `UndecoratedWindowResizer` reads `MouseInfo` and calls `Window.setSize` / `Window.setLocation` | `ui-desktop-1.12.1.jar!/androidx/compose/ui/window/UndecoratedWindowResizer.class` (read with `javap -c`) |
-| The window controls are Compose `clickable` + `hoverable` boxes; nothing answers the system's hit test for a caption or a maximize button | `appframe/src/desktopMain/kotlin/io/github/youndie/appframe/WindowControls.kt:58-122`; no `WM_`, JNA or JBR call anywhere in `appframe/src` |
+| The window controls are Compose `clickable` + `hoverable` boxes. On Windows the maximize button also answers the system's hit test with `HTMAXBUTTON`, and the non-client mouse messages that follow are handed back to Compose's canvas (B-02) | `appframe/src/desktopMain/kotlin/io/github/youndie/appframe/WindowControls.kt`, `appframe/src/desktopMain/kotlin/io/github/youndie/appframe/SystemFrame.kt` |
+| AWT ignores the position a mouse message carries and reads `GetMessagePos()`, so a message handed on has to be sent from inside the one it stands for | `openjdk/jdk25u@d17dc611d056e915062e13404c1f6c7a15dfe6e7!/src/java.desktop/windows/native/libawt/windows/awt_Component.cpp` (`WindowProc`), and observed |
 
 **Consequence 3.** The KDoc's "on Linux Compose hands the move to the window manager"
 (`TitleBarDrag.kt:29-30`) is true on the JetBrains Runtime and false on Temurin or any other JDK,
@@ -77,7 +79,8 @@ Wayland session is therefore two questions, one per runtime — [B-03](../backlo
 
 **Consequence 4.** On Windows neither the move nor the maximize button goes through the system, and
 Windows 11's Snap Layouts flyout and Aero Snap are system behaviours of exactly those two —
-[B-02](../backlog/B-02-windows-snap.md). This is a reading of the code, not an observation.
+[B-02](../backlog/B-02-windows-snap.md). This was a reading of the code until 2026-12-25, when B-02
+observed it — Win+arrow did not work either, for want of `WS_THICKFRAME` — and changed it (D5).
 
 ### 1.4 0.3.0 changed `AppFrame`'s signature, in source and in bytecode
 
@@ -116,7 +119,8 @@ AppKit refuses `toggleFullScreen:` for a borderless window while `WindowState.pl
 
 `WindowDraggableArea` moved a maximized window without restoring it and moved on a pixel of jitter
 (`youndie/appframe#61`). The replacement waits for `SM_CXDRAG`'s default 4 px and restores before it
-moves (`TitleBarDrag.kt`). Consequence 4 is the price this may carry.
+moves (`TitleBarDrag.kt`). Consequence 4 was the price; since D5 this is the fallback, and the
+threshold is what remains of it on every resizable window.
 
 ### D4. A design that draws under the bar gets a slot, and the old signature stays (B-08)
 
@@ -129,13 +133,32 @@ changes `AppFrame`'s JVM descriptor (§1.4), so 0.3.0's is kept as a `Deprecatio
 overload that calls the new one: the price is a second `AppFrame` in the source, invisible to
 callers. [B-08](../backlog/B-08-background-under-the-title-bar.md).
 
+### D5. Snapping goes through the system, called with the JDK's own foreign function API (B-02)
+
+The window gets `WS_THICKFRAME`, with the border it brings answered away in `WM_NCCALCSIZE`; a drag
+is handed to the system's move loop once appframe has decided it is one; the maximize button answers
+`HTMAXBUTTON`. Rejected: `HTCAPTION` for the free part of the bar, which would need every menu and
+every `actions` slot measured out of it, where Compose already knows whose press it is.
+
+The calls are made through `java.lang.foreign`. It is final from Java 22 and a preview in 21, the
+floor; `javac` refuses a preview API without a flag, but Kotlin compiles against it and the JVM runs
+it — tried on Temurin, Corretto and the JetBrains Runtime 21. Only functions that are the same in 21
+and 22 are used. Rejected: JNA, a dependency for every consumer; a DLL of our own, one per
+architecture to build and ship. The price: on Java 21 the library leans on an API that its JDK calls
+a preview. 21 is a closed release line, so the API there does not move; if it fails to link anyway
+the window falls back to D3 and does not snap.
+
+`MethodHandle.invokeExact` is not to be used there: ProGuard, which Compose's release builds run,
+reads its call sites as missing methods and fails the consumer's build (`:app:proguardReleaseJars`,
+seen with ProGuard 7.8.0). CI does not run that task.
+
 ---
 
 ## 3. Hypotheses, each with the item that answers it
 
 | # | Hypothesis | Answered by |
 |---|---|---|
-| H1 | On Windows 11, hovering the maximize button shows no Snap Layouts flyout, and dragging the window to a screen edge does not snap it | [B-02](../backlog/B-02-windows-snap.md) |
+| H1 | On Windows 11, hovering the maximize button shows no Snap Layouts flyout, and dragging the window to a screen edge does not snap it — **confirmed 2026-12-25, then fixed (D5)** | [B-02](../backlog/B-02-windows-snap.md) |
 | H2 | On a GNOME Wayland session (XWayland, the default AWT toolkit), move and resize work on the JetBrains Runtime; on Temurin, where both are `setLocation`/`setSize`, some of them do not | [B-03](../backlog/B-03-linux-wayland-gnome.md) |
 | H3 | A maximized window on a second monitor keeps to that monitor's work area, as `WorkArea.kt` intends | [B-05](../backlog/B-05-multi-monitor-on-windows.md) |
 | H4 | A `resizeBorder` thinner than the scrollbar frees its thumb, on macOS and Windows | [B-04](../backlog/B-04-document-the-resize-border.md) |
