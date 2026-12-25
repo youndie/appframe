@@ -15,6 +15,11 @@ new, empty `Unreleased` above it.
 
 ## [Unreleased]
 
+## [0.3.1] — 2026-12-25
+
+Requires Java 21, as before, and Compose Multiplatform **1.13** (0.3.0: 1.12). `kotlin-stdlib` comes
+in at 2.5.0 (0.3.0: 2.4.20). Nothing to change in a call to `AppFrame`.
+
 ### Added
 
 - Windows: an `AppFrame` window snaps. Dragging it by the title bar to a screen edge, Win+Left and
@@ -140,6 +145,7 @@ Moving to 0.2.0 is two edits and nothing else:
 - the imports, from a build before 0.1.23: `ru.workinprogress.appframe.*` →
   `io.github.youndie.appframe.*`.
 
-[Unreleased]: https://github.com/youndie/appframe/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/youndie/appframe/compare/v0.3.1...HEAD
+[0.3.1]: https://github.com/youndie/appframe/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/youndie/appframe/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/youndie/appframe/releases/tag/v0.2.0
