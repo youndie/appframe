@@ -38,6 +38,10 @@ internal fun workAreaOf(
  * Refreshed on every move, so a window dragged to another monitor maximizes onto that monitor's
  * work area, and whatever route maximizes it — the zoom button, a double click, the placement set
  * by the application — finds the bounds already in place.
+ *
+ * Where there is a [SystemFrame] it has the last word, because these bounds do not survive every
+ * runtime: the JetBrains Runtime turns them into physical pixels twice, and on a display scaled to
+ * 200 % a maximized window came out at twice the size of the work area.
  */
 internal fun Frame.keepMaximizedBoundsOnWorkArea(os: HostOs = HostOs.current): () -> Unit {
     if (!needsWorkAreaBounds(os, isUndecorated)) return {}
